@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="liquid-dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Stone Paper Scissors Royale — Liquid Glass duel arena with Markov predictor AI, 2P Pass & Play, Elemental 5-Move mode, Power Cards, and Web Audio SFX. Crafted by Satyam Jha.">
+  <title>Stone Paper Scissors Royale · Liquid Glass Edition</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient-mesh" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Studio Entry Splash -->
+  <div id="intro-splash" class="intro-splash" aria-label="Studio intro">
+    <div class="intro-panel glass-surface">
+      <p class="intro-kicker">MADE BY</p>
+      <p class="intro-author">SATYAM JHA</p>
+      <div class="intro-divider" aria-hidden="true"></div>
+      <p class="intro-game">STONE · PAPER · SCISSORS</p>
+      <button type="button" class="tool-btn primary intro-skip" id="intro-skip-btn">Enter Arena</button>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true" hidden></canvas>
+
+  <div class="app-shell">
+    <header class="topbar glass-surface">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">⚔️</span>
+        <div>
+          <div class="brand-row">
+            <h1>RPS Royale</h1>
+            <span class="mode-pill" id="mode-pill">Best of 5 · Tactician AI</span>
+          </div>
+          <p class="brand-sub">Stone · Paper · Scissors Studio</p>
+        </div>
+      </div>
+
+      <nav class="toolbar" aria-label="Game controls">
+        <button type="button" class="tool-btn primary" id="new-match-btn">New Match</button>
+        <button type="button" class="tool-btn" id="speed-btn" aria-pressed="false">▶ 1×</button>
+        <button type="button" class="tool-btn" id="stats-btn">Stats</button>
+        <button type="button" class="tool-btn" id="theme-btn">☀️ Light Glass</button>
+        <button type="button" class="tool-btn" id="rules-btn">Rules</button>
+        <button type="button" class="tool-btn icon-only" id="music-btn" aria-pressed="false" aria-label="Toggle ambient music">🎵</button>
+        <button type="button" class="tool-btn icon-only" id="mute-btn" aria-pressed="false" aria-label="Mute sound">🔊</button>
+      </nav>
+    </header>
+
+    <main class="arena">
+      <section class="duel-stage-wrap glass-surface" aria-label="Battle arena">
+        <div class="scoreboard">
+          <article class="fighter-card glass-surface" id="card-p1">
+            <div class="fighter-top">
+              <span class="fighter-name" id="p1-name">You</span>
+              <span class="streak-badge" id="p1-streak" hidden>🔥 0</span>
+            </div>
+            <div class="score-value" id="p1-score">0</div>
+          </article>
+
+          <div class="versus-meta">
+            <span class="round-tag" id="round-tag">Round 1</span>
+            <span class="vs-emblem">VS</span>
+            <span class="target-tag" id="target-tag">First to 3</span>
+          </div>
+
+          <article class="fighter-card glass-surface" id="card-p2">
+            <div class="fighter-top">
+              <span class="fighter-name" id="p2-name">Tactician AI</span>
+              <span class="streak-badge" id="p2-streak" hidden>🔥 0</span>
+            </div>
+            <div class="score-value" id="p2-score">0</div>
+          </article>
+        </div>
+
+        <div class="clash-zone" id="clash-zone">
+          <div class="fighter-stage glass-surface" id="p1-stage"></div>
+          <div class="clash-center">
+            <div class="clash-callout" id="clash-callout">Pick your weapon!</div>
+          </div>
+          <div class="fighter-stage glass-surface is-flipped" id="p2-stage"></div>
+        </div>
+
+        <div class="pass-curtain glass-surface" id="pass-curtain" hidden>
+          <p id="curtain-text">Player 1 locked a secret pick!</p>
+          <button type="button" class="tool-btn primary" id="curtain-ready-btn">Ready · Hand to Player 2</button>
+        </div>
+
+        <div class="weapon-deck" aria-label="Choose move">
+          <div class="power-bar" id="power-bar">
+            <button type="button" class="tool-btn power-btn" id="card-shield-btn" aria-pressed="false">🛡️ Shield (1)</button>
+            <button type="button" class="tool-btn power-btn" id="card-surge-btn" aria-pressed="false">⚡ 2× Surge (1)</button>
+            <span class="power-hint" id="power-hint">Optional tactical power card before throwing</span>
+          </div>
+          <div class="move-buttons" id="move-buttons" role="group" aria-label="Sign choices"></div>
+        </div>
+      </section>
+
+      <aside class="hud-panel" aria-label="Match telemetry">
+        <section class="intel-card glass-surface" aria-label="AI pattern telemetry">
+          <div class="feed-head">
+            <h2>Tactical Readout</h2>
+            <span class="confidence-pill" id="ai-confidence-pill">Predict: —</span>
+          </div>
+          <div class="telemetry-bars" id="telemetry-bars"></div>
+        </section>
+
+        <section class="feed-card glass-surface" aria-label="Round history">
+          <div class="feed-head">
+            <h2>Clash Feed</h2>
+            <span class="kbd-hint"><kbd>1–5</kbd> Throw · <kbd>Q</kbd> Shield · <kbd>D</kbd> 2× · <kbd>M</kbd> Mute</span>
+          </div>
+          <ul class="turn-log" id="turn-log"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="studio-footer">
+      <span>Crafted by <strong>Satyam Jha</strong></span>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Satyamjha108/stone-paper-scissors" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </footer>
+  </div>
+
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Setup Dialog -->
+  <dialog id="setup-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="setup-title">
+    <div class="dialog-header">
+      <h1 id="setup-title">Configure Match</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close setup">✕</button>
+      </form>
+    </div>
+
+    <form id="setup-form" class="setup-form">
+      <label class="select-field" for="setup-opponent">
+        <span>Opponent</span>
+        <select id="setup-opponent">
+          <option value="rookie">Rookie Bot (Random)</option>
+          <option value="tactician" selected>Tactician AI (Markov Predictor)</option>
+          <option value="grandmaster">Grandmaster AI (Adaptive Counter)</option>
+          <option value="p2">2P Pass &amp; Play (Secret Pick)</option>
+        </select>
+      </label>
+
+      <label class="select-field" for="setup-mode">
+        <span>Match Format</span>
+        <select id="setup-mode">
+          <option value="bo3">Quick Duel (First to 2)</option>
+          <option value="bo5" selected>Standard (First to 3)</option>
+          <option value="bo7">Championship (First to 4)</option>
+          <option value="endless">Endless Survival (1 Loss Ends)</option>
+        </select>
+      </label>
+
+      <label class="select-field" for="setup-variant">
+        <span>Rule Variant</span>
+        <select id="setup-variant">
+          <option value="classic" selected>Classic 3-Move (Stone · Paper · Scissors)</option>
+          <option value="elemental">Elemental 5-Move (+ Flame 🔥 · Wave 🌊)</option>
+        </select>
+      </label>
+
+      <div class="name-pair">
+        <label class="text-field" for="setup-p1-name">
+          <span>Player 1 Name</span>
+          <input id="setup-p1-name" type="text" maxlength="14" value="You">
+        </label>
+        <label class="text-field" for="setup-p2-name">
+          <span>Opponent Name (optional)</span>
+          <input id="setup-p2-name" type="text" maxlength="14" placeholder="Auto">
+        </label>
+      </div>
+
+      <label class="toggle-option" for="setup-power-cards">
+        <input type="checkbox" id="setup-power-cards" checked>
+        <span>Tactical Power Cards (🛡️ Shield &amp; ⚡ 2× Surge)</span>
+      </label>
+
+      <div class="dialog-actions">
+        <button type="submit" class="tool-btn primary" autofocus>Start Match</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Career Stats Dialog -->
+  <dialog id="stats-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="stats-title">
+    <div class="dialog-header">
+      <h1 id="stats-title">Duelist Career Stats</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close stats">✕</button>
+      </form>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-tile"><span class="stat-val" id="stat-matches">0</span><span class="stat-lbl">Matches</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-wins">0</span><span class="stat-lbl">Wins</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-winrate">0%</span><span class="stat-lbl">Win Rate</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-streak">0</span><span class="stat-lbl">Best Streak</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-rounds">0</span><span class="stat-lbl">Rounds Won</span></div>
+      <div class="stat-tile"><span class="stat-val" id="stat-fav">—</span><span class="stat-lbl">Top Sign</span></div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="tool-btn" id="reset-career-btn">Reset Stats</button>
+      <form method="dialog">
+        <button type="submit" class="tool-btn primary" autofocus>Done</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Rules Dialog -->
+  <dialog id="rules-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="rules-title">
+    <div class="dialog-header">
+      <h1 id="rules-title">How to Play RPS Royale</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close rules">✕</button>
+      </form>
+    </div>
+    <ul class="rules-list">
+      <li><strong>Classic 3-Move:</strong> 🪨 Stone crushes ✂️ Scissors · 📜 Paper wraps 🪨 Stone · ✂️ Scissors cuts 📜 Paper.</li>
+      <li><strong>Elemental 5-Move:</strong> Adds 🔥 Flame (beats Paper &amp; Scissors) and 🌊 Wave (beats Stone &amp; Flame); Stone beats Flame &amp; Scissors; Paper beats Stone &amp; Wave; Scissors beats Paper &amp; Wave.</li>
+      <li><strong>Tactical Power Cards:</strong> Once per match, toggle <strong>🛡️ Shield</strong> to block a round loss, or <strong>⚡ 2× Surge</strong> to score double points on a win!</li>
+      <li><strong>Markov Predictor AI:</strong> Tactician and Grandmaster bots learn your throw transitions—mix up your patterns to outsmart them!</li>
+      <li><strong>Shortcuts:</strong> Press <kbd>1–5</kbd> (or <kbd>R</kbd>/<kbd>P</kbd>/<kbd>S</kbd>) to throw, <kbd>D</kbd> for 2× Surge, <kbd>Q</kbd> for Shield, and <kbd>M</kbd> to mute.</li>
+    </ul>
+    <div class="dialog-actions">
+      <form method="dialog">
+        <button type="submit" class="tool-btn primary" autofocus>Enter Arena</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Victory Dialog -->
+  <dialog id="victory-dialog" class="game-dialog glass-dialog" closedby="any" aria-labelledby="victory-headline">
+    <div class="dialog-header">
+      <h1 id="victory-headline">Match Complete!</h1>
+      <form method="dialog">
+        <button type="submit" class="icon-close" aria-label="Close results">✕</button>
+      </form>
+    </div>
+    <p class="victory-summary" id="victory-summary"></p>
+    <div class="dialog-actions">
+      <button type="button" class="tool-btn" id="victory-setup-btn">Change Mode</button>
+      <button type="button" class="tool-btn primary" id="rematch-btn" autofocus>Rematch</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
