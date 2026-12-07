@@ -1,3 +1,8 @@
 .DS_Store
 node_modules/
 *.log
+releases/
+android/.gradle/
+android/app/build/
+android/app/release.keystore
+android/app/src/main/assets/

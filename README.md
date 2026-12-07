@@ -1,5 +1,8 @@
 # Stone Paper Scissors Royale · Liquid Glass Edition
 
+**Live Website:** [https://satyamjha108.github.io/stone-paper-scissors/](https://satyamjha108.github.io/stone-paper-scissors/)
+**Android App (.apk):** [Download RPS Royale APK (v1.0.0)](https://github.com/Satyamjha108/stone-paper-scissors/releases/download/v1.0.0/rps-royale-v1.0.apk) — *Lightweight offline Android build, zero permissions required.*
+
 A modern **Stone · Paper · Scissors** strategy duel game engineered with zero-dependency HTML5, layered CSS, and modular ES6 JavaScript—featuring custom vector artifacts, rhythmic 3-beat clash animations, **Classic 3-Move** and **Elemental 5-Move** tournaments, Markov-chain AI opponents, **2P Secret Pass & Play**, tactical Power Cards (`Shield` & `2× Surge`), and procedural Web Audio sound & ambient music.
 
 ---
