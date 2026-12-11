@@ -7,6 +7,12 @@ A modern **Stone · Paper · Scissors** strategy duel game engineered with zero-
 
 ---
 
+## Screenshots & Gameplay
+
+![Gameplay Demo](assets/demo.gif)
+
+---
+
 ## Highlights & Game Architecture
 
 | Feature | Implementation |
@@ -24,6 +30,25 @@ A modern **Stone · Paper · Scissors** strategy duel game engineered with zero-
 - **Throw Sign:** Click a sign card or press <kbd>1</kbd>–<kbd>5</kbd> (or <kbd>R</kbd> Stone, <kbd>P</kbd> Paper, <kbd>S</kbd> Scissors)
 - **Power Cards:** Press <kbd>Q</kbd> to arm Shield, <kbd>D</kbd> to arm 2× Surge
 - **Audio Mute:** Press <kbd>M</kbd> or click `🔊`
+
+---
+
+## Project Structure
+
+```text
+├── android/          # Android APK wrapper / WebView build
+├── releases/         # Prebuilt APK artifacts
+├── src/
+│   ├── engine.js     # Tournament state, Markov AI & Elemental 5-Move rules
+│   ├── renderer.js   # Liquid Glass arena, clash animations & telemetry UI
+│   ├── audio.js      # Procedural Web Audio synthesizer
+│   └── main.js       # Match controller, stats & keyboard shortcuts
+├── favicon.svg
+├── index.html
+├── netlify.toml
+├── styles.css
+└── LICENSE
+```
 
 ---
 
