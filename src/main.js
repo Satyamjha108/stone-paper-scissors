@@ -192,6 +192,12 @@ class RPSApp {
       if (document.querySelector('dialog[open]')) return;
       if (e.target.closest('input, select, textarea')) return;
 
+      if (!this.passCurtain.hidden && (e.code === 'Space' || e.code === 'Enter')) {
+        e.preventDefault();
+        document.getElementById('curtain-ready-btn').click();
+        return;
+      }
+
       const k = e.key.toLowerCase();
       const keyMap = { '1': 'stone', r: 'stone', '2': 'paper', p: 'paper', '3': 'scissors', s: 'scissors', '4': 'flame', '5': 'wave' };
       if (keyMap[k] && this.engine.moves.includes(keyMap[k])) {
